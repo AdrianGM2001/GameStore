@@ -179,7 +179,7 @@ public class OrderController {
     )
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping
-    public ResponseEntity<OrderResponseDTO> updateOrder(@RequestBody OrderUpdateDTO orderUpdateDTO) {
+    public ResponseEntity<OrderResponseDTO> updateOrder(@Valid @RequestBody OrderUpdateDTO orderUpdateDTO) {
         return ResponseEntity.ok(orderService.updateOrder(orderUpdateDTO));
     }
 

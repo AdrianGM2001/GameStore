@@ -97,7 +97,7 @@ public class OrderService {
             item.setOrder(order);
             item.setPrice(product.getPrice());
 
-            total += product.getPrice() * item.getQuantity();
+            total += item.getPrice() * item.getQuantity();
         }
 
         order.setPrice(total);
