@@ -1,6 +1,7 @@
 package com.gameStore.ernestasUrbonas.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gameStore.ernestasUrbonas.dto.OrderItemRequestDTO;
 import com.gameStore.ernestasUrbonas.dto.OrderRequestDTO;
 import com.gameStore.ernestasUrbonas.dto.OrderResponseDTO;
 import com.gameStore.ernestasUrbonas.exception.NegativeStockException;
@@ -21,8 +22,10 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -60,15 +63,14 @@ public class OrderControllerTest {
         orderResponseDTO.setCreatedAt(LocalDateTime.now());
 
         orderRequestDTO = new OrderRequestDTO();
-        orderRequestDTO.setUserId(3L);
         orderRequestDTO.setWarehouseId(1L);
-        orderRequestDTO.setItems(new ArrayList<>());
+        orderRequestDTO.setItems(new ArrayList<>(List.of(new OrderItemRequestDTO(1L, 1))));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     void createNewOrder_shouldReturn201() throws Exception {
-        when(orderService.createOrder(any(OrderRequestDTO.class))).thenReturn(orderResponseDTO);
+        when(orderService.createOrder(any(OrderRequestDTO.class), any())).thenReturn(orderResponseDTO);
 
         mockMvc.perform(post("/api/orders")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -88,7 +90,8 @@ public class OrderControllerTest {
     @Test
     @WithMockUser(roles = "USER")
     void findUserOrders_shouldReturn404() throws Exception {
-        when(orderService.getAllOrdersByUser(3L)).thenThrow(new NotFoundException("User not Found"));
+        when(orderService.getAllOrdersByUser(any(), any(), anyBoolean()))
+                .thenThrow(new NotFoundException("User not Found"));
 
         mockMvc.perform(get("/api/orders").param("userId", "3"))
                 .andExpect(status().isNotFound());
@@ -97,7 +100,7 @@ public class OrderControllerTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     void createNewOrder_shouldReturn404() throws Exception {
-        when(orderService.createOrder(any(OrderRequestDTO.class)))
+        when(orderService.createOrder(any(OrderRequestDTO.class), any()))
                 .thenThrow(new NotFoundException("Warehouse not found"));
 
         mockMvc.perform(post("/api/orders")
@@ -110,7 +113,7 @@ public class OrderControllerTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     void createNewOrder_shouldReturn400() throws Exception {
-        when(orderService.createOrder(any(OrderRequestDTO.class)))
+        when(orderService.createOrder(any(OrderRequestDTO.class), any()))
                 .thenThrow(new NegativeStockException("Not enough Stock"));
 
         mockMvc.perform(post("/api/orders")
